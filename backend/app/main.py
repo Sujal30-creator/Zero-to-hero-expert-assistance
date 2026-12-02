@@ -3,17 +3,21 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.db.mongo import close_mongo_connection, connect_to_mongo, mongo
+from app.dependencies import gemini_provider
 from app.routers import auth, documents, events, notes, preferences, tasks
+from app.services.gemini import register_gemini_exception_handlers
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     await connect_to_mongo()
     yield
+    await gemini_provider.aclose()
     await close_mongo_connection()
 
 
 app = FastAPI(title=settings.APP_NAME, version="1.0.0", lifespan=lifespan)
+register_gemini_exception_handlers(app)
 
 app.add_middleware(
     CORSMiddleware,
