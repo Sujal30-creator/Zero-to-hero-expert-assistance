@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -25,6 +27,19 @@ class Settings(BaseSettings):
     GEMINI_DEFAULT_MAX_OUTPUT_TOKENS: int = Field(default=1024, ge=1, le=65536)
     GEMINI_EMBEDDING_DIMENSIONS: int | None = Field(default=None, ge=128, le=3072)
 
+    # Semantic search. All optional: nothing here is required to start the app.
+    SEARCH_VECTOR_BACKEND: Literal["auto", "atlas", "scan"] = "auto"
+    SEARCH_VECTOR_INDEX_NAME: str = "search_chunks_vector_768_v1"
+    SEARCH_AUTO_INDEX: bool = False
+    SEARCH_MIN_SCORE: float | None = Field(default=None, ge=0, le=1)
+    SEARCH_MAX_QUERIES_PER_MINUTE: int = Field(default=30, ge=1, le=600)
+    SEARCH_SCAN_MAX_CHUNKS: int = Field(default=500, ge=1, le=2000)
+    SEARCH_INDEX_MAX_ATTEMPTS: int = Field(default=5, ge=1, le=20)
+
+    # Notes chatbot: a note must score at least this to be used as context. Chosen from a measured
+    # run on sample notes (relevant queries >= 0.834, off-topic <= 0.805). Re-check with your own notes.
+    CHAT_MIN_SCORE: float = Field(default=0.82, ge=0, le=1)
+
     model_config = SettingsConfigDict(
         env_file=(".env", ".env.local"), env_file_encoding="utf-8"
     )
@@ -36,6 +51,13 @@ class Settings(BaseSettings):
         if isinstance(value, str):
             value = value.strip()
             return value or None
+        return value
+
+    @field_validator("SEARCH_MIN_SCORE", mode="before")
+    @classmethod
+    def _blank_min_score_is_none(cls, value):
+        if isinstance(value, str) and not value.strip():
+            return None
         return value
 
     @field_validator("GEMINI_EMBEDDING_DIMENSIONS", mode="before")

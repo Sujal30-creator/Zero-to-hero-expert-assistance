@@ -13,9 +13,10 @@ def test_app_registers_the_gemini_exception_handler():
     assert GeminiError in app.exception_handlers
 
 
-# The API surface before Phase 1. Phase 1 must add no HTTP route (no debug endpoint).
+# The API surface: the original routes plus POST /api/notes/search (semantic note search) and POST /api/chat (Notes Assistant).
 EXISTING_PATHS = {
     "/api/auth/login",
+    "/api/chat",
     "/api/auth/logout",
     "/api/auth/me",
     "/api/auth/register",
@@ -25,6 +26,7 @@ EXISTING_PATHS = {
     "/api/events/{event_id}",
     "/api/health",
     "/api/notes",
+    "/api/notes/search",
     "/api/notes/{note_id}",
     "/api/preferences",
     "/api/tasks",

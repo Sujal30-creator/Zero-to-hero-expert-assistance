@@ -8,11 +8,19 @@ from types import SimpleNamespace
 # app.core.config builds a global Settings() at import time, so these must be
 # set before anything imports `app`. Real environment variables take priority
 # over .env files, so these also stop a developer's .env from leaking in.
+# Captured BEFORE the dummy value is installed. The scratch-cluster safety guard
+# uses it only to refuse a scratch hostname that equals the application's one.
+ORIGINAL_ENV_MONGODB_URI = os.environ.get("MONGODB_URI")
+ORIGINAL_ENV_MONGODB_DB_NAME = os.environ.get("MONGODB_DB_NAME")
 os.environ["MONGODB_URI"] = "mongodb://test-host:27017"
 os.environ["JWT_SECRET_KEY"] = "test-jwt-secret"
 os.environ["GEMINI_API_KEY"] = ""
 for _name in list(os.environ):
     if _name.startswith("GEMINI_") and _name != "GEMINI_API_KEY":
+        del os.environ[_name]
+    # Keep a developer's real SEARCH_* settings out of unit tests. SEARCH_TEST_* are
+    # for the scratch-cluster integration suite only and are left alone.
+    if _name.startswith("SEARCH_") and not _name.startswith("SEARCH_TEST_"):
         del os.environ[_name]
 
 import pytest  # noqa: E402

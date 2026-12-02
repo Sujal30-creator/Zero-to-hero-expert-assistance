@@ -77,7 +77,7 @@ Conventions for every task:
     - Register the handler and close the provider in `lifespan` in `backend/app/main.py`
     - Add `get_text_service` and `get_embedding_service` to `backend/app/dependencies.py` without changing `get_current_user`
     - _Requirements: 2.4, 2.6, 5.6_
-  - [~] 7.3 Manual regression check with no Gemini key: start the app, call `GET /api/health`, then sign in and load notes and tasks in the existing UI
+  - [ ] 7.3 Manual regression check with no Gemini key: start the app, call `GET /api/health`, then sign in and load notes and tasks in the existing UI
     - Requires your MongoDB, so I will ask you to confirm or run it with your approval
     - _Requirements: 1.5, acceptance 1_
 

@@ -59,3 +59,37 @@ export interface UploadedDocument {
   owner_id: string;
   created_at: string;
 }
+export interface NoteSearchResult {
+  id: string;
+  title: string;
+  snippet: string;
+  score: number;
+}
+
+export interface NoteSearchResponse {
+  query: string;
+  backend: string;
+  prototype: boolean;
+  dimensions: number;
+  results: NoteSearchResult[];
+  indexing: {
+    notes_total: number;
+    embedded_now: number;
+    pending: number;
+    failed: number;
+  };
+  message: string | null;
+}
+
+export interface ChatSource {
+  id: string;
+  title: string;
+  score: number;
+}
+
+export interface ChatResponse {
+  reply: string;
+  grounded: boolean;
+  sources: ChatSource[];
+  retrieval: { backend: string; prototype: boolean };
+}
