@@ -24,25 +24,31 @@ export default function NotesPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function loadNotes() {
-    setLoading(true);
-    try {
-      const data = await apiFetch<Note[]>("/api/notes");
-      setNotes(data);
-      setError(null);
-    } catch (err) {
-      setError(
-        err instanceof ApiError && err.status === 401
-          ? "Please sign in at /auth to manage your notes."
-          : "Could not load notes from FastAPI backend."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }
-
   useEffect(() => {
-    loadNotes();
+    let active = true;
+
+    async function loadNotes() {
+      try {
+        const data = await apiFetch<Note[]>("/api/notes");
+        if (!active) return;
+        setNotes(data);
+        setError(null);
+      } catch (err) {
+        if (!active) return;
+        setError(
+          err instanceof ApiError && err.status === 401
+            ? "Please sign in at /auth to manage your notes."
+            : "Could not load notes from FastAPI backend."
+        );
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    void loadNotes();
+    return () => {
+      active = false;
+    };
   }, []);
 
   async function handleCreate(e: React.FormEvent) {

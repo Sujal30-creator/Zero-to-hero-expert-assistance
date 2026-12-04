@@ -19,25 +19,31 @@ export default function EventsPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function loadEvents() {
-    setLoading(true);
-    try {
-      const data = await apiFetch<CalendarEvent[]>("/api/events");
-      setEvents(data);
-      setError(null);
-    } catch (err) {
-      setError(
-        err instanceof ApiError && err.status === 401
-          ? "Please sign in at /auth to manage your calendar events."
-          : "Could not load events from FastAPI backend."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }
-
   useEffect(() => {
-    loadEvents();
+    let active = true;
+
+    async function loadEvents() {
+      try {
+        const data = await apiFetch<CalendarEvent[]>("/api/events");
+        if (!active) return;
+        setEvents(data);
+        setError(null);
+      } catch (err) {
+        if (!active) return;
+        setError(
+          err instanceof ApiError && err.status === 401
+            ? "Please sign in at /auth to manage your calendar events."
+            : "Could not load events from FastAPI backend."
+        );
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    void loadEvents();
+    return () => {
+      active = false;
+    };
   }, []);
 
   async function handleCreate(e: React.FormEvent) {

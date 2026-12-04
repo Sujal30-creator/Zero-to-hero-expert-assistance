@@ -20,25 +20,31 @@ export default function TasksPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function loadTasks() {
-    setLoading(true);
-    try {
-      const data = await apiFetch<Task[]>("/api/tasks");
-      setTasks(data);
-      setError(null);
-    } catch (err) {
-      setError(
-        err instanceof ApiError && err.status === 401
-          ? "Please sign in at /auth to view and manage your tasks."
-          : "Could not load tasks from FastAPI backend."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }
-
   useEffect(() => {
-    loadTasks();
+    let active = true;
+
+    async function loadTasks() {
+      try {
+        const data = await apiFetch<Task[]>("/api/tasks");
+        if (!active) return;
+        setTasks(data);
+        setError(null);
+      } catch (err) {
+        if (!active) return;
+        setError(
+          err instanceof ApiError && err.status === 401
+            ? "Please sign in at /auth to view and manage your tasks."
+            : "Could not load tasks from FastAPI backend."
+        );
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    void loadTasks();
+    return () => {
+      active = false;
+    };
   }, []);
 
   async function handleCreate(e: React.FormEvent) {
